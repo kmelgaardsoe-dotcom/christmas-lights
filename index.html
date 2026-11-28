@@ -79,7 +79,6 @@ small, .muted {
 fieldset {
     min-width: 0;
     max-width: 100%;
-    margin: 12px 0;
 }
 
 button, select, input {
@@ -117,12 +116,14 @@ button.active {
     background: #40533b;
 }
 
-button:disabled, fieldset:disabled {
-    opacity: .48;
+button.small {
+    min-height: 36px;
+    font-size: 12px;
+    padding: 7px 10px;
 }
 
-button:disabled {
-    cursor: default;
+button:disabled, fieldset:disabled {
+    opacity: .48;
 }
 
 .full {
@@ -135,6 +136,12 @@ button:disabled {
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+}
+
+.grow {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .grid {
@@ -188,8 +195,6 @@ input[type="checkbox"] {
     color: var(--gold);
 }
 
-/* Compact timer layout for iPhone */
-
 .timer {
     padding: 12px 0;
     border-top: 1px solid var(--border);
@@ -217,7 +222,6 @@ input[type="checkbox"] {
 
 .timer-times small {
     display: block;
-    font-size: 12px;
     margin-bottom: 5px;
 }
 
@@ -255,21 +259,16 @@ input[type="time"]:disabled {
     opacity: .4;
 }
 
-#timerPanel .muted {
-    font-size: 12px;
-    line-height: 1.4;
-}
-
-#status {
-    font-size: 13px;
-    color: var(--green);
-    overflow-wrap: anywhere;
-}
-
-#message {
+#status, #message {
     font-size: 12px;
     color: var(--green);
     line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+#deviceTitle {
+    font-size: 19px;
+    font-weight: 600;
     overflow-wrap: anywhere;
 }
 
@@ -300,6 +299,32 @@ summary {
     gap: 10px;
     font-size: 14px;
     padding: 7px 0;
+}
+
+.saved-device {
+    border-top: 1px solid var(--border);
+    padding: 12px 0;
+}
+
+.saved-device:last-child {
+    padding-bottom: 0;
+}
+
+.saved-device-name {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.connected-text {
+    color: var(--gold);
+}
+
+#renamePanel {
+    border-color: var(--gold);
+}
+
+[hidden] {
+    display: none !important;
 }
 
 footer {
@@ -359,10 +384,29 @@ footer {
 
 </header>
 
+<!-- Bluetooth connection -->
+
 <section class="panel">
 
-    <div id="status">
-        ● Not connected
+    <div class="row">
+
+        <div class="grow">
+            <div id="deviceTitle">
+                My Christmas lights
+            </div>
+
+            <div id="status">
+                ● Not connected
+            </div>
+        </div>
+
+        <button id="renameButton"
+                class="small"
+                onclick="renameCurrent()"
+                hidden>
+            Rename
+        </button>
+
     </div>
 
     <button id="connect"
@@ -376,6 +420,66 @@ footer {
     </button>
 
 </section>
+
+<!-- Automatic rename prompt -->
+
+<section class="panel"
+         id="renamePanel" hidden>
+
+    <h2 id="renameHeading">
+        Name your lights
+    </h2>
+
+    <p class="muted" id="renameDescription">
+        Give your lights a personal name.
+    </p>
+
+    <div class="muted"
+         id="originalName"></div>
+
+    <br>
+
+    <input type="text"
+           id="newName"
+           maxlength="40"
+           autocomplete="off"
+           placeholder="e.g. Christmas tree">
+
+    <button class="primary full"
+            onclick="saveName()">
+        Save name
+    </button>
+
+    <button class="secondary full"
+            onclick="cancelRename()">
+        Maybe later
+    </button>
+
+    <p class="muted" id="renameError"></p>
+
+</section>
+
+<!-- Remembered devices -->
+
+<section class="panel"
+         id="myLightsPanel" hidden>
+
+    <details open>
+
+        <summary>My Lights</summary>
+
+        <div id="savedDevices"></div>
+
+        <p class="muted">
+            Your personal names are saved
+            on this phone.
+        </p>
+
+    </details>
+
+</section>
+
+<!-- Power -->
 
 <fieldset class="panel"
           id="powerPanel" disabled>
@@ -397,10 +501,12 @@ footer {
     </div>
 
     <p class="muted" id="powerNote">
-        Reading controller status...
+        Connect to read the power state.
     </p>
 
 </fieldset>
+
+<!-- Brightness and effects -->
 
 <fieldset class="panel"
           id="settingsPanel" disabled>
@@ -448,6 +554,8 @@ footer {
 
 </fieldset>
 
+<!-- Hardware timers -->
+
 <fieldset class="panel"
           id="timerPanel" disabled>
 
@@ -485,6 +593,8 @@ footer {
     </p>
 
 </fieldset>
+
+<!-- Advanced settings -->
 
 <section class="panel">
 
@@ -562,7 +672,7 @@ footer {
 <footer>
     ✧ Made for Christmas ✧
     <br><br>
-    Version 2.1 · Local Bluetooth control
+    Version 2.2 · Local Bluetooth control
 </footer>
 
 </main>
@@ -577,6 +687,8 @@ const SERVICE = "0000fff0" + BASE;
 const WRITE = "0000fff1" + BASE;
 const NOTIFY = "0000fff4" + BASE;
 
+const STORAGE_KEY = "christmas-lights-devices-v1";
+
 let device = null;
 let writer = null;
 let notifier = null;
@@ -585,6 +697,9 @@ let busy = false;
 let power = null;
 let settings = null;
 let timerDirty = false;
+let renameTarget = null;
+
+const knownDevices = new Map();
 
 const modes = [
     ["Stay on", 64],
@@ -639,12 +754,383 @@ function connected() {
     );
 }
 
+// ========================================
+// Device names and remembered lights
+// ========================================
+
+function loadDevices() {
+
+    try {
+
+        const saved = JSON.parse(
+            localStorage.getItem(STORAGE_KEY)
+            || "[]"
+        );
+
+        if (!Array.isArray(saved)) return;
+
+        saved.forEach(item => {
+
+            if (
+                item &&
+                typeof item.id === "string" &&
+                item.id.length > 0
+            ) {
+
+                knownDevices.set(item.id, {
+                    id: item.id,
+                    original:
+                        String(item.original || "Lights"),
+                    name:
+                        String(item.name || "")
+                });
+            }
+        });
+
+    } catch (error) {
+
+        log("Unable to load saved device names.");
+    }
+}
+
+function storeDevices() {
+
+    try {
+
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(
+                Array.from(knownDevices.values())
+            )
+        );
+
+        return true;
+
+    } catch (error) {
+
+        message(
+            "Local storage unavailable. " +
+            "Names will only be remembered " +
+            "during this session."
+        );
+
+        return false;
+    }
+}
+
+function rememberDevice(d) {
+
+    if (!d.id) {
+
+        message(
+            "This browser did not provide " +
+            "a unique device ID."
+        );
+
+        return null;
+    }
+
+    let record = knownDevices.get(d.id);
+
+    if (!record) {
+
+        record = {
+            id: d.id,
+            original: d.name || "Lights",
+            name: ""
+        };
+
+    } else if (d.name) {
+
+        record.original = d.name;
+    }
+
+    knownDevices.set(d.id, record);
+
+    storeDevices();
+
+    return record;
+}
+
+function displayName(record) {
+
+    return record.name ||
+        record.original ||
+        "Christmas lights";
+}
+
+function needsRename(record) {
+
+    const name =
+        String(record.name || "").trim();
+
+    const original =
+        String(record.original || "").trim();
+
+    return !name ||
+        name.toLowerCase() ===
+        original.toLowerCase();
+}
+
+function currentName() {
+
+    if (!device) return "My Christmas lights";
+
+    const record = knownDevices.get(device.id);
+
+    return record
+        ? displayName(record)
+        : device.name || "Lights";
+}
+
+function openRename(id, automatic = false) {
+
+    const record = knownDevices.get(id);
+
+    if (!record) return;
+
+    renameTarget = id;
+
+    $("renameHeading").textContent = automatic
+        ? "Name your Christmas lights"
+        : "Rename your lights";
+
+    $("renameDescription").textContent = automatic
+        ? "Give these lights a personal name " +
+          "so you can recognise them next time."
+        : "Choose a new personal name.";
+
+    $("originalName").textContent =
+        "Bluetooth name: " + record.original;
+
+    $("newName").value = needsRename(record)
+        ? ""
+        : record.name;
+
+    $("renameError").textContent = "";
+
+    $("renamePanel").hidden = false;
+
+    $("renamePanel").scrollIntoView({
+        block: "nearest",
+        behavior: "smooth"
+    });
+}
+
+function renameCurrent() {
+
+    if (connected() && device.id) {
+
+        openRename(device.id);
+    }
+}
+
+function saveName() {
+
+    const record =
+        knownDevices.get(renameTarget);
+
+    if (!record) return;
+
+    const name = $("newName").value.trim();
+
+    if (!name) {
+
+        $("renameError").textContent =
+            "Please enter a name.";
+
+        return;
+    }
+
+    if (
+        name.toLowerCase() ===
+        record.original.trim().toLowerCase()
+    ) {
+
+        $("renameError").textContent =
+            "Choose a name different from " +
+            "the original Bluetooth name.";
+
+        return;
+    }
+
+    record.name = name;
+
+    knownDevices.set(record.id, record);
+
+    const saved = storeDevices();
+
+    cancelRename();
+    updateUI();
+    renderSavedDevices();
+
+    if (saved) {
+
+        message("Name saved: " + name);
+
+    } else {
+
+        message(
+            "Name changed for this session. " +
+            "Permanent storage is unavailable."
+        );
+    }
+}
+
+function cancelRename() {
+
+    $("renamePanel").hidden = true;
+    $("renameError").textContent = "";
+    renameTarget = null;
+}
+
+function renderSavedDevices() {
+
+    const list = $("savedDevices");
+
+    list.textContent = "";
+
+    $("myLightsPanel").hidden =
+        knownDevices.size === 0;
+
+    knownDevices.forEach(record => {
+
+        const isCurrent =
+            connected() &&
+            device.id === record.id;
+
+        const item =
+            document.createElement("div");
+
+        item.className = "saved-device";
+
+        const row =
+            document.createElement("div");
+
+        row.className = "row";
+
+        const info =
+            document.createElement("div");
+
+        info.className = "grow";
+
+        const title =
+            document.createElement("div");
+
+        title.className =
+            "saved-device-name";
+
+        title.textContent =
+            displayName(record);
+
+        const subtitle =
+            document.createElement("div");
+
+        subtitle.className =
+            "muted" +
+            (isCurrent ? " connected-text" : "");
+
+        subtitle.textContent = isCurrent
+            ? "● Connected"
+            : record.original;
+
+        info.append(title, subtitle);
+
+        const rename =
+            document.createElement("button");
+
+        rename.className = "small";
+        rename.textContent = "Rename";
+
+        rename.onclick = () =>
+            openRename(record.id);
+
+        row.append(info, rename);
+
+        item.appendChild(row);
+
+        // Direct reconnection is available
+        // only if supported by the browser.
+
+        if (
+            !isCurrent &&
+            navigator.bluetooth &&
+            typeof navigator.bluetooth.getDevices
+                === "function"
+        ) {
+
+            const connectButton =
+                document.createElement("button");
+
+            connectButton.className =
+                "secondary full small";
+
+            connectButton.textContent =
+                "Connect";
+
+            connectButton.disabled = busy;
+
+            connectButton.onclick = () =>
+                connectSaved(record.id);
+
+            item.appendChild(connectButton);
+        }
+
+        list.appendChild(item);
+    });
+}
+
+async function connectSaved(id) {
+
+    await action(async () => {
+
+        const devices =
+            await navigator.bluetooth.getDevices();
+
+        const target =
+            devices.find(d => d.id === id);
+
+        if (!target) {
+
+            message(
+                "Please use Connect to lights " +
+                "and select this controller again."
+            );
+
+            return;
+        }
+
+        await establishConnection(target);
+    });
+}
+
+$("newName").addEventListener(
+    "keydown",
+    event => {
+
+        if (event.key === "Enter") {
+
+            event.preventDefault();
+            saveName();
+        }
+    }
+);
+
+// ========================================
+// Interface and connection management
+// ========================================
+
 function updateUI() {
 
     const ready = connected();
 
+    $("deviceTitle").textContent = ready
+        ? currentName()
+        : "My Christmas lights";
+
     $("status").textContent = ready
-        ? "● " + (device.name || "Lights")
+        ? "● Connected · " +
+          (device.name || "Bluetooth")
         : busy
             ? "● Connecting..."
             : "● Not connected";
@@ -657,6 +1143,11 @@ function updateUI() {
 
     $("scanAll").disabled =
         busy || ready;
+
+    $("renameButton").hidden =
+        !ready || !device.id;
+
+    $("renameButton").disabled = busy;
 
     $("powerPanel").disabled =
         !ready || busy || power === null;
@@ -702,7 +1193,9 @@ async function action(fn) {
     if (busy) return;
 
     busy = true;
+
     updateUI();
+    renderSavedDevices();
 
     try {
 
@@ -718,7 +1211,9 @@ async function action(fn) {
     } finally {
 
         busy = false;
+
         updateUI();
+        renderSavedDevices();
     }
 }
 
@@ -741,9 +1236,112 @@ function disconnected(event) {
     settings = null;
     timerDirty = false;
 
+    cancelRename();
+
     updateUI();
+    renderSavedDevices();
 
     message("Bluetooth disconnected.");
+}
+
+function releaseDevice() {
+
+    if (notifier) {
+
+        notifier.removeEventListener(
+            "characteristicvaluechanged",
+            receive
+        );
+    }
+
+    if (device) {
+
+        device.removeEventListener(
+            "gattserverdisconnected",
+            disconnected
+        );
+
+        if (device.gatt &&
+            device.gatt.connected) {
+
+            device.gatt.disconnect();
+        }
+    }
+
+    device = null;
+    writer = null;
+    notifier = null;
+    power = null;
+    settings = null;
+    timerDirty = false;
+
+    cancelRename();
+}
+
+async function establishConnection(nextDevice) {
+
+    releaseDevice();
+
+    device = nextDevice;
+
+    device.addEventListener(
+        "gattserverdisconnected",
+        disconnected
+    );
+
+    try {
+
+        const server =
+            await device.gatt.connect();
+
+        const service =
+            await server.getPrimaryService(
+                SERVICE
+            );
+
+        writer =
+            await service.getCharacteristic(
+                WRITE
+            );
+
+        notifier =
+            await service.getCharacteristic(
+                NOTIFY
+            );
+
+        notifier.addEventListener(
+            "characteristicvaluechanged",
+            receive
+        );
+
+        await notifier.startNotifications();
+
+        const record = rememberDevice(device);
+
+        await write(clockCommand());
+        await write([2, 0, 0]);
+
+        updateUI();
+        renderSavedDevices();
+
+        message(
+            "Connected to " + currentName()
+        );
+
+        // Automatically ask for a personal name
+        // if none has been saved yet.
+
+        if (record && needsRename(record)) {
+
+            openRename(record.id, true);
+        }
+
+    } catch (error) {
+
+        releaseDevice();
+
+        throw error;
+    }
 }
 
 async function connectLights(showAll) {
@@ -752,8 +1350,10 @@ async function connectLights(showAll) {
 
         if (connected()) {
 
-            device.gatt.disconnect();
-            disconnected();
+            releaseDevice();
+
+            message("Bluetooth disconnected.");
+
             return;
         }
 
@@ -777,77 +1377,17 @@ async function connectLights(showAll) {
                 optionalServices: [SERVICE]
               };
 
-        try {
+        const nextDevice =
+            await navigator.bluetooth
+                .requestDevice(options);
 
-            const nextDevice =
-                await navigator.bluetooth
-                    .requestDevice(options);
-
-            if (device) {
-
-                device.removeEventListener(
-                    "gattserverdisconnected",
-                    disconnected
-                );
-            }
-
-            device = nextDevice;
-
-            device.addEventListener(
-                "gattserverdisconnected",
-                disconnected
-            );
-
-            const server =
-                await device.gatt.connect();
-
-            const service =
-                await server.getPrimaryService(
-                    SERVICE
-                );
-
-            writer =
-                await service.getCharacteristic(
-                    WRITE
-                );
-
-            notifier =
-                await service.getCharacteristic(
-                    NOTIFY
-                );
-
-            notifier.addEventListener(
-                "characteristicvaluechanged",
-                receive
-            );
-
-            await notifier.startNotifications();
-
-            message("Connected to " + device.name);
-
-            timerDirty = false;
-
-            await write(clockCommand());
-            await write([2, 0, 0]);
-
-            message(
-                "Connected. Settings requested."
-            );
-
-        } catch (error) {
-
-            if (device &&
-                device.gatt &&
-                device.gatt.connected) {
-
-                device.gatt.disconnect();
-            }
-
-            disconnected();
-            throw error;
-        }
+        await establishConnection(nextDevice);
     });
 }
+
+// ========================================
+// Bluetooth communication
+// ========================================
 
 async function write(bytes) {
 
@@ -882,6 +1422,8 @@ async function write(bytes) {
 }
 
 function receive(event) {
+
+    if (event.target !== notifier) return;
 
     const value = event.target.value;
 
@@ -954,6 +1496,10 @@ function refreshSettings() {
     });
 }
 
+// ========================================
+// Power
+// ========================================
+
 async function setPower(value) {
 
     await write([1, 1, 1, value]);
@@ -987,6 +1533,10 @@ function changePower(on) {
         );
     });
 }
+
+// ========================================
+// Brightness and lighting effects
+// ========================================
 
 function showBrightness(value) {
 
@@ -1068,6 +1618,10 @@ function saveCombination() {
         message("Custom combination applied.");
     });
 }
+
+// ========================================
+// Hardware timer controls
+// ========================================
 
 function formatTime(hour, minute) {
 
@@ -1252,8 +1806,6 @@ function disableTimers() {
             );
         }
 
-        // Disable timers but preserve power.
-
         await setPower(power & 1);
 
         message(
@@ -1262,6 +1814,10 @@ function disableTimers() {
         );
     });
 }
+
+// ========================================
+// Advanced command console
+// ========================================
 
 function sendCustom() {
 
@@ -1290,7 +1846,9 @@ function sendCustom() {
     });
 }
 
-// Build the three timer controls.
+// ========================================
+// Build timer controls
+// ========================================
 
 for (let i = 0; i < 3; i++) {
 
@@ -1381,14 +1939,20 @@ modes.forEach(([name, value]) => {
     $("effectChecks").appendChild(label);
 });
 
+// ========================================
+// Initialize application
+// ========================================
+
 $("connect").onclick =
     () => connectLights(false);
 
 $("scanAll").onclick =
     () => connectLights(true);
 
+loadDevices();
 updateTimerInputs();
 updateUI();
+renderSavedDevices();
 
 if (!navigator.bluetooth) {
 
