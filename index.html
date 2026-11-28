@@ -3,87 +3,130 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101d18">
+<meta name="viewport"
+content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12201a">
 <title>Christmas Lights</title>
 
 <style>
-* {
-    box-sizing: border-box;
+:root {
+    color-scheme: dark;
+    --bg: #12201a;
+    --panel: #20342a;
+    --field: #30473a;
+    --gold: #ead094;
+    --green: #a6c8ae;
+    --text: #f5eee0;
+    --border: #3b5144;
 }
+
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
-    padding: 20px;
-    background: #101d18;
-    color: #f7f5e9;
-    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    padding: 18px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system,
+        BlinkMacSystemFont, sans-serif;
+    -webkit-tap-highlight-color: transparent;
 }
 
 main {
-    max-width: 500px;
+    max-width: 460px;
     margin: auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 24px;
 }
 
 h1 {
     font-size: 30px;
-    margin-bottom: 5px;
+    font-weight: 650;
+    letter-spacing: -1px;
+    margin: 12px 0 5px;
 }
 
 h2 {
-    font-size: 18px;
-    margin-top: 0;
+    font-size: 17px;
+    font-weight: 600;
+    margin: 0 0 16px;
 }
 
-.subtitle {
-    color: #a9bdb0;
-    font-size: 13px;
-    margin-bottom: 25px;
+small, .muted {
+    color: var(--green);
+    font-size: 12px;
+    line-height: 1.5;
 }
 
 .panel {
-    background: #1b2c25;
-    border: 1px solid #35483d;
+    background: var(--panel);
+    border: 1px solid var(--border);
     border-radius: 20px;
     padding: 18px;
-    margin-bottom: 15px;
+    margin: 12px 0;
+}
+
+fieldset {
+    min-width: 0;
+    margin: 12px 0;
+}
+
+button, select, input {
+    font: inherit;
 }
 
 button {
-    background: #263a30;
-    border: 1px solid #40564a;
-    color: #ffffff;
-    padding: 15px 10px;
+    border: 1px solid var(--border);
     border-radius: 12px;
-    font-size: 15px;
+    background: var(--field);
+    color: var(--text);
+    min-height: 46px;
+    padding: 12px;
+    font-size: 14px;
     font-weight: 600;
-    min-height: 55px;
     cursor: pointer;
     touch-action: manipulation;
 }
 
-button:disabled {
-    opacity: 0.4;
+button.primary {
+    background: var(--gold);
+    color: #263429;
+    border: none;
+    width: 100%;
+}
+
+button.secondary {
+    background: transparent;
+    width: 100%;
 }
 
 button.active {
-    border-color: #f3d28a;
+    border-color: var(--gold);
+    color: var(--gold);
     background: #40533b;
-    color: #f3d28a;
 }
 
-.primary {
-    width: 100%;
-    background: #acd8b9;
-    color: #15281d;
-    border: none;
+button:disabled, fieldset:disabled {
+    opacity: .48;
 }
 
-.secondary {
+button:disabled {
+    cursor: default;
+}
+
+.full {
     width: 100%;
-    background: transparent;
     margin-top: 10px;
-    font-size: 13px;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
 }
 
 .grid {
@@ -92,74 +135,119 @@ button.active {
     gap: 10px;
 }
 
-.status {
-    color: #a9bdb0;
-    font-size: 14px;
-    margin-bottom: 12px;
+hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 18px 0;
 }
 
-.connected {
-    color: #acd8b9;
+select, input[type="time"],
+input[type="text"] {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--field);
+    color: var(--text);
+    font-size: 16px;
+    min-height: 44px;
+}
+
+input[type="range"] {
+    width: 100%;
+    height: 36px;
+    accent-color: var(--gold);
+}
+
+input[type="checkbox"] {
+    accent-color: var(--green);
+    width: 21px;
+    height: 21px;
 }
 
 .brightness {
-    color: #f3d28a;
-    font-size: 30px;
-    font-weight: bold;
-    text-align: center;
+    font-size: 25px;
+    font-weight: 650;
+    color: var(--gold);
 }
 
-input[type=range] {
-    width: 100%;
-    accent-color: #f3d28a;
-    height: 35px;
+.timer {
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
 }
 
-.range-labels {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    color: #a9bdb0;
+.timer-label {
+    font-size: 13px;
+    font-weight: 600;
 }
 
-.lights {
-    display: flex;
-    justify-content: space-around;
-    margin: 25px 0;
+.timer-times {
+    margin-top: 10px;
 }
 
-.bulb {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: #54695a;
+.timer-times small {
+    display: block;
+    margin-bottom: 5px;
 }
 
-.lights.on .bulb {
-    background: #ffe2a1;
-    box-shadow: 0 0 12px 4px #f3d28a66;
+#status {
+    font-size: 13px;
+    color: var(--green);
+    overflow-wrap: anywhere;
 }
 
 #message {
-    font-size: 13px;
-    color: #acd8b9;
+    font-size: 12px;
+    color: var(--green);
+    line-height: 1.6;
     overflow-wrap: anywhere;
+}
+
+#scheduleStatus {
+    color: var(--gold);
+    font-size: 12px;
+}
+
+summary {
+    cursor: pointer;
+    color: var(--green);
+    padding: 5px 0;
+    font-size: 14px;
 }
 
 #log {
-    font-size: 11px;
+    max-height: 240px;
+    overflow-y: auto;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    max-height: 160px;
-    overflow-y: auto;
-    color: #a9bdb0;
+    font-size: 11px;
+    color: var(--green);
+}
+
+.effect-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    padding: 6px 0;
 }
 
 footer {
-    color: #a9bdb0;
-    font-size: 11px;
+    color: var(--green);
     text-align: center;
-    margin-top: 25px;
+    font-size: 11px;
+    margin: 28px 0 16px;
+    opacity: .75;
+}
+
+.string {
+    width: 100%;
+    height: 48px;
+}
+
+.glow {
+    filter: drop-shadow(0 0 5px #ffe4a0);
 }
 </style>
 </head>
@@ -167,426 +255,1045 @@ footer {
 <body>
 <main>
 
-<h1>🎄 Christmas Lights</h1>
-<div class="subtitle">
-    PERSONAL BLUETOOTH CONTROLLER
-</div>
+<header>
+    <svg class="string"
+         viewBox="0 0 340 48">
+
+        <path d="M-5 0 Q85 65 170 8
+                 Q255 65 345 0"
+              fill="none"
+              stroke="#607568"
+              stroke-width="1.5"/>
+
+        <g fill="#ffe5ab" class="glow">
+            <circle cx="15" cy="8" r="3"/>
+            <circle cx="38" cy="20" r="3"/>
+            <circle cx="62" cy="29" r="3"/>
+            <circle cx="85" cy="34" r="3"/>
+            <circle cx="108" cy="30" r="3"/>
+            <circle cx="132" cy="24" r="3"/>
+            <circle cx="155" cy="15" r="3"/>
+            <circle cx="180" cy="14" r="3"/>
+            <circle cx="203" cy="26" r="3"/>
+            <circle cx="226" cy="32" r="3"/>
+            <circle cx="250" cy="34" r="3"/>
+            <circle cx="274" cy="29" r="3"/>
+            <circle cx="298" cy="20" r="3"/>
+            <circle cx="322" cy="8" r="3"/>
+        </g>
+    </svg>
+
+    <h1>Christmas Lights</h1>
+    <small>A little Christmas magic</small>
+</header>
 
 <section class="panel">
-    <h2>Bluetooth connection</h2>
 
-    <div id="status" class="status">
+    <div id="status">
         ● Not connected
     </div>
 
-    <button id="connect" class="primary">
+    <button id="connect"
+            class="primary full">
         Connect to lights
     </button>
 
-    <button id="scanAll" class="secondary">
-        Can't find lights? Show all devices
+    <button id="scanAll"
+            class="secondary full">
+        Show all Bluetooth devices
     </button>
+
 </section>
 
-<section class="panel">
-    <h2>Power</h2>
+<fieldset class="panel"
+          id="powerPanel" disabled>
 
-    <div class="lights" id="lights">
-        <span class="bulb"></span>
-        <span class="bulb"></span>
-        <span class="bulb"></span>
-        <span class="bulb"></span>
-        <span class="bulb"></span>
-        <span class="bulb"></span>
-        <span class="bulb"></span>
-        <span class="bulb"></span>
-        <span class="bulb"></span>
-    </div>
+    <h2>⏻ Power</h2>
 
     <div class="grid">
-        <button class="control"
-            id="powerOn"
-            onclick="setPower(true)"
-            disabled>
-            ⏻ Turn on
+        <button id="on"
+                onclick="changePower(true)">
+            Turn on
         </button>
 
-        <button class="control"
-            id="powerOff"
-            onclick="setPower(false)"
-            disabled>
-            ○ Turn off
+        <button id="off"
+                onclick="changePower(false)">
+            Turn off
         </button>
     </div>
-</section>
 
-<section class="panel">
-    <h2>Brightness</h2>
+    <p class="muted" id="powerNote">
+        Reading controller status...
+    </p>
 
-    <div class="brightness" id="brightnessValue">
-        50%
+</fieldset>
+
+<fieldset class="panel"
+          id="settingsPanel" disabled>
+
+    <div class="row">
+        <strong>Brightness</strong>
+
+        <span class="brightness"
+              id="brightnessValue">—</span>
     </div>
 
     <input type="range"
-        class="control"
-        id="brightness"
-        min="10"
-        max="100"
-        value="50"
-        disabled
-        oninput="previewBrightness(this.value)"
-        onchange="setBrightness(this.value)">
+           id="brightness"
+           min="10"
+           max="99"
+           value="99"
+           oninput="showBrightness(this.value)"
+           onchange="changeBrightness(this.value)">
 
-    <div class="range-labels">
-        <span>10%</span>
-        <span>100%</span>
-    </div>
-</section>
-
-<section class="panel">
-    <h2>Lighting effects</h2>
-
-    <div class="grid" id="effects"></div>
-</section>
-
-<section class="panel">
-    <h2>Connection activity</h2>
-
-    <div id="message">
-        Ready to connect. Open in Bluefy.
+    <div class="row muted">
+        <span>Minimum</span>
+        <span>Maximum</span>
     </div>
 
-    <details>
-        <summary>Technical log</summary>
+    <hr>
+
+    <h2>✧ Lighting effect</h2>
+
+    <select id="effect"
+            onchange="changeEffect(this.value)">
+
+        <option value="64">Stay on</option>
+        <option value="32">Fast twinkling</option>
+        <option value="16">Fade away</option>
+        <option value="8">Twinkling in phase</option>
+        <option value="4">Fade away in phase</option>
+        <option value="2">Phasing</option>
+        <option value="1">Wave</option>
+        <option value="auto">Auto rotate</option>
+        <option value="mix">Custom combination</option>
+
+    </select>
+
+</fieldset>
+
+<fieldset class="panel"
+          id="timerPanel" disabled>
+
+    <div class="row">
+        <h2 style="margin:0">◷ Daily schedules</h2>
+        <span id="scheduleStatus">Unknown</span>
+    </div>
+
+    <p class="muted">
+        Your lights remember their schedules
+        and run without your phone.
+    </p>
+
+    <div id="timers"></div>
+
+    <button class="primary"
+            onclick="saveTimers()">
+        Save &amp; enable timers
+    </button>
+
+    <button class="secondary full"
+            onclick="disableTimers()">
+        Disable automatic schedules
+    </button>
+
+    <p class="muted">
+        The controller clock is synchronized
+        automatically when connecting and saving.
+    </p>
+
+</fieldset>
+
+<section class="panel">
+
+    <details id="advanced">
+
+        <summary>Advanced settings</summary>
+
+        <fieldset id="advancedPanel"
+                  disabled
+                  style="border:0;padding:0">
+
+            <button class="secondary full"
+                    onclick="refreshSettings()">
+                Refresh controller settings
+            </button>
+
+            <button class="secondary full"
+                    onclick="syncClock()">
+                Synchronize clock
+            </button>
+
+            <hr>
+
+            <h2>Custom effect combination</h2>
+
+            <div id="effectChecks"></div>
+
+            <button class="primary full"
+                    onclick="saveCombination()">
+                Apply combination
+            </button>
+
+            <hr>
+
+            <h2>Bluetooth command console</h2>
+
+            <input id="hexCommand"
+                   type="text"
+                   autocomplete="off"
+                   autocapitalize="characters"
+                   spellcheck="false"
+                   placeholder="Enter HEX command">
+
+            <button class="secondary full"
+                    onclick="sendCustom()">
+                Send command
+            </button>
+
+            <small>
+                Commands are written directly
+                to the controller's FFF1
+                characteristic.
+            </small>
+
+        </fieldset>
+
+        <hr>
+
+        <h2>Bluetooth activity</h2>
+
         <pre id="log"></pre>
+
+        <button class="secondary full"
+                onclick="$('log').textContent=''">
+            Clear log
+        </button>
+
     </details>
+
 </section>
+
+<div id="message">
+    Ready to connect. Open in Bluefy.
+</div>
 
 <footer>
-    Christmas Lights v1.0<br>
-    Local Bluetooth control<br>
-    No accounts, subscriptions or tracking
+    ✧ Made for Christmas ✧
+    <br><br>
+    Version 2.0 · Local Bluetooth control
 </footer>
 
 </main>
 
 <script>
 
-const SERVICE_UUID =
-    "0000fff0-0000-1000-8000-00805f9b34fb";
+const $ = id => document.getElementById(id);
 
-const CHARACTERISTIC_UUID =
-    "0000fff1-0000-1000-8000-00805f9b34fb";
+const BASE = "-0000-1000-8000-00805f9b34fb";
+
+const SERVICE = "0000fff0" + BASE;
+const WRITE = "0000fff1" + BASE;
+const NOTIFY = "0000fff4" + BASE;
 
 let device = null;
-let characteristic = null;
-let connecting = false;
-let writing = false;
+let writer = null;
+let notifier = null;
 
-const effects = [
-    ["☀ Stay on", "40"],
-    ["✦ Fast twinkling", "20"],
-    ["◒ Fade away", "10"],
-    ["✧ Twinkling in phase", "08"],
-    ["◐ Fade away in phase", "04"],
-    ["≋ Phasing", "02"],
-    ["∿ Wave", "01"]
+let busy = false;
+let power = null;
+let settings = null;
+let timerDirty = false;
+
+const modes = [
+    ["Stay on", 64],
+    ["Fast twinkling", 32],
+    ["Fade away", 16],
+    ["Twinkling in phase", 8],
+    ["Fade away in phase", 4],
+    ["Phasing", 2],
+    ["Wave", 1]
 ];
 
-function log(message) {
-    document.getElementById("message")
-        .textContent = message;
+const defaults = [
+    ["16:00", "23:00"],
+    ["06:00", "09:00"],
+    ["12:00", "14:00"]
+];
 
-    const time = new Date().toLocaleTimeString();
+const pause = ms =>
+    new Promise(resolve =>
+        setTimeout(resolve, ms));
 
-    const logElement = document.getElementById("log");
-
-    logElement.textContent =
-        time + " " + message + "\n" +
-        logElement.textContent;
+function hex(bytes) {
+    return Array.from(bytes)
+        .map(n => n.toString(16)
+        .padStart(2, "0").toUpperCase())
+        .join(" ");
 }
 
-function isConnected() {
+function log(text) {
+
+    $("log").textContent = (
+        new Date().toLocaleTimeString() +
+        " " + text + "\n" +
+        $("log").textContent
+    ).slice(0, 12000);
+}
+
+function message(text) {
+    $("message").textContent = text;
+    log(text);
+}
+
+function connected() {
     return Boolean(
         device &&
         device.gatt &&
         device.gatt.connected &&
-        characteristic
+        writer
     );
 }
 
 function updateUI() {
-    const connected = isConnected();
 
-    const status = document.getElementById("status");
-    const connect = document.getElementById("connect");
+    const ready = connected();
 
-    status.textContent = connected
-        ? "● Connected to " + (device.name || "Lights")
-        : connecting
+    $("status").textContent = ready
+        ? "● " + (device.name || "Lights")
+        : busy
             ? "● Connecting..."
             : "● Not connected";
 
-    status.classList.toggle("connected", connected);
-
-    connect.textContent = connected
+    $("connect").textContent = ready
         ? "Disconnect"
         : "Connect to lights";
 
-    connect.disabled = connecting || writing;
+    $("connect").disabled = busy;
 
-    document.getElementById("scanAll").disabled =
-        connecting || writing || connected;
+    $("scanAll").disabled =
+        busy || ready;
 
-    document.querySelectorAll(".control")
-        .forEach(element => {
-            element.disabled =
-                !connected || connecting || writing;
-        });
+    $("powerPanel").disabled =
+        !ready || busy || power === null;
 
-    if (!connected) {
-        document.querySelectorAll(".active")
-            .forEach(element => {
-                element.classList.remove("active");
-            });
+    $("settingsPanel").disabled =
+        !ready || busy || settings === null;
 
-        document.getElementById("lights")
-            .classList.remove("on");
-    }
+    $("timerPanel").disabled =
+        !ready || busy ||
+        settings === null || power === null;
+
+    $("advancedPanel").disabled =
+        !ready || busy;
+
+    const known = ready && power !== null;
+
+    const on = known && Boolean(power & 1);
+    const timers = known && Boolean(power & 2);
+
+    $("on").classList.toggle("active", on);
+
+    $("off").classList.toggle(
+        "active", known && !on
+    );
+
+    $("scheduleStatus").textContent =
+        !known ? "Unknown" :
+        timers ? "Enabled" : "Disabled";
+
+    $("powerNote").textContent =
+        !known
+        ? "Connect to read the power state."
+        : timers
+            ? "Timers enabled. Lighting follows " +
+              "your programmed schedule."
+            : on
+                ? "Lights switched on."
+                : "Lights switched off.";
 }
 
-function onDisconnected() {
-    characteristic = null;
-    updateUI();
-    log("Bluetooth disconnected.");
-}
+async function action(fn) {
 
-async function connectLights(showAll = false) {
+    if (busy) return;
 
-    if (connecting || writing) return;
-
-    if (isConnected()) {
-        device.gatt.disconnect();
-        onDisconnected();
-        return;
-    }
-
-    if (!navigator.bluetooth) {
-        log(
-            "Bluetooth unavailable. " +
-            "Open this website in Bluefy."
-        );
-        return;
-    }
-
-    connecting = true;
+    busy = true;
     updateUI();
 
     try {
 
-        log("Searching for Christmas lights...");
+        await fn();
+
+    } catch (error) {
+
+        message(
+            "Error: " +
+            (error.message || String(error))
+        );
+
+    } finally {
+
+        busy = false;
+        updateUI();
+    }
+}
+
+function disconnected(event) {
+
+    if (event && event.target !== device)
+        return;
+
+    if (notifier) {
+
+        notifier.removeEventListener(
+            "characteristicvaluechanged",
+            receive
+        );
+    }
+
+    writer = null;
+    notifier = null;
+    power = null;
+    settings = null;
+    timerDirty = false;
+
+    updateUI();
+
+    message("Bluetooth disconnected.");
+}
+
+async function connectLights(showAll) {
+
+    await action(async () => {
+
+        if (connected()) {
+            device.gatt.disconnect();
+            disconnected();
+            return;
+        }
+
+        if (!navigator.bluetooth) {
+
+            throw new Error(
+                "Open this website in Bluefy."
+            );
+        }
 
         const options = showAll
             ? {
                 acceptAllDevices: true,
-                optionalServices: [SERVICE_UUID]
+                optionalServices: [SERVICE]
               }
             : {
                 filters: [
                     { namePrefix: "LED-" },
-                    { services: [SERVICE_UUID] }
+                    { services: [SERVICE] }
                 ],
-                optionalServices: [SERVICE_UUID]
+                optionalServices: [SERVICE]
               };
 
-        const nextDevice =
-            await navigator.bluetooth.requestDevice(
-                options
-            );
+        try {
 
-        if (device) {
-            device.removeEventListener(
+            const nextDevice =
+                await navigator.bluetooth
+                    .requestDevice(options);
+
+            if (device) {
+
+                device.removeEventListener(
+                    "gattserverdisconnected",
+                    disconnected
+                );
+            }
+
+            device = nextDevice;
+
+            device.addEventListener(
                 "gattserverdisconnected",
-                onDisconnected
+                disconnected
             );
+
+            const server =
+                await device.gatt.connect();
+
+            const service =
+                await server.getPrimaryService(
+                    SERVICE
+                );
+
+            writer =
+                await service.getCharacteristic(
+                    WRITE
+                );
+
+            notifier =
+                await service.getCharacteristic(
+                    NOTIFY
+                );
+
+            notifier.addEventListener(
+                "characteristicvaluechanged",
+                receive
+            );
+
+            await notifier.startNotifications();
+
+            message("Connected to " + device.name);
+
+            timerDirty = false;
+
+            await write(clockCommand());
+
+            await write([2, 0, 0]);
+
+            message(
+                "Connected. Settings requested."
+            );
+
+        } catch (error) {
+
+            if (device &&
+                device.gatt &&
+                device.gatt.connected) {
+
+                device.gatt.disconnect();
+            }
+
+            disconnected();
+            throw error;
         }
+    });
+}
 
-        device = nextDevice;
+async function write(bytes) {
 
-        device.addEventListener(
-            "gattserverdisconnected",
-            onDisconnected
-        );
+    if (!connected()) {
+        throw new Error("Not connected.");
+    }
 
-        log("Connecting to " + device.name);
+    const target = writer;
+    const data = Uint8Array.from(bytes);
 
-        const server = await device.gatt.connect();
+    log("TX: " + hex(data));
 
-        const service =
-            await server.getPrimaryService(
-                SERVICE_UUID
-            );
+    if (typeof target.writeValueWithResponse
+        === "function") {
 
-        characteristic =
-            await service.getCharacteristic(
-                CHARACTERISTIC_UUID
-            );
+        await target.writeValueWithResponse(data);
 
-        log("Connected. Ready to control lights.");
+    } else {
 
-    } catch (error) {
+        await target.writeValue(data);
+    }
 
-        if (device && device.gatt.connected) {
-            device.gatt.disconnect();
-        }
+    await pause(120);
 
-        characteristic = null;
+    if (!connected() || writer !== target) {
 
-        log("Connection error: " + error.message);
-
-    } finally {
-
-        connecting = false;
-        updateUI();
+        throw new Error("Connection lost.");
     }
 }
 
-async function sendCommand(hex, description) {
+function receive(event) {
 
-    if (!isConnected() || writing) {
-        return false;
+    const value = event.target.value;
+
+    const data = new Uint8Array(
+        value.buffer,
+        value.byteOffset,
+        value.byteLength
+    );
+
+    log("RX: " + hex(data));
+
+    // Power and timer activation report.
+
+    if (
+        data.length === 5 &&
+        data[0] === 0 &&
+        data[1] === 0 &&
+        data[2] === 2
+    ) {
+
+        power = data[3] & 3;
     }
 
-    writing = true;
+    // Full settings report.
+
+    if (
+        data.length === 18 &&
+        data[0] === 2 &&
+        data[2] === 15
+    ) {
+
+        settings = Array.from(data);
+
+        readSettings(settings);
+    }
+
     updateUI();
+}
 
-    try {
+function clockCommand() {
 
-        const data = Uint8Array.from(
-            hex.match(/.{2}/g)
-                .map(byte => parseInt(byte, 16))
-        );
+    const now = new Date();
 
-        if (
-            typeof characteristic.writeValueWithResponse
-            === "function"
-        ) {
-            await characteristic.writeValueWithResponse(
-                data
+    return [
+        0, 0, 3,
+        now.getHours(),
+        now.getMinutes(),
+        now.getSeconds()
+    ];
+}
+
+function syncClock() {
+
+    action(async () => {
+
+        await write(clockCommand());
+
+        message("Controller clock synchronized.");
+    });
+}
+
+function refreshSettings() {
+
+    action(async () => {
+
+        await write(clockCommand());
+        await write([2, 0, 0]);
+
+        message("Controller settings requested.");
+    });
+}
+
+async function setPower(value) {
+
+    await write([1, 1, 1, value]);
+
+    power = value;
+    updateUI();
+}
+
+function changePower(on) {
+
+    action(async () => {
+
+        if (power === null) {
+
+            throw new Error(
+                "Read power status first."
             );
-        } else {
-            await characteristic.writeValue(data);
         }
 
-        log(
-            description + " | " +
-            hex.toUpperCase()
+        // Preserve the hardware timer bit.
+
+        const value =
+            (power & 2) | (on ? 1 : 0);
+
+        await setPower(value);
+
+        message(
+            on
+            ? "Power on. Timer setting preserved."
+            : "Power off. Timer setting preserved."
+        );
+    });
+}
+
+function showBrightness(value) {
+
+    $("brightnessValue").textContent =
+        Number(value) === 99
+        ? "100%"
+        : value + "%";
+}
+
+function changeBrightness(value) {
+
+    action(async () => {
+
+        const brightness = Math.max(
+            10, Math.min(99, Number(value))
         );
 
-        return true;
+        await write([3, 1, 1, brightness]);
 
-    } catch (error) {
+        showBrightness(brightness);
 
-        log("Command failed: " + error.message);
-        return false;
+        message("Brightness updated.");
+    });
+}
 
-    } finally {
+function changeEffect(value) {
 
-        writing = false;
-        updateUI();
+    if (value === "mix") {
+
+        $("advanced").open = true;
+
+        message(
+            "Select your effects in Advanced settings."
+        );
+
+        return;
     }
+
+    action(async () => {
+
+        if (value === "auto") {
+
+            await write([5, 1, 2, 1, 128]);
+
+        } else {
+
+            await write([
+                5, 1, 2, 3, Number(value)
+            ]);
+        }
+
+        message("Lighting effect updated.");
+    });
 }
 
-async function setPower(on) {
+function saveCombination() {
 
-    const success = await sendCommand(
-        on ? "01010101" : "01010100",
-        on ? "Lights turned on" : "Lights turned off"
-    );
+    let mask = 0;
 
-    if (!success || !isConnected()) return;
+    document.querySelectorAll(".modeCheck")
+        .forEach(input => {
 
-    document.getElementById("lights")
-        .classList.toggle("on", on);
-
-    document.getElementById("powerOn")
-        .classList.toggle("active", on);
-
-    document.getElementById("powerOff")
-        .classList.toggle("active", !on);
-}
-
-function previewBrightness(value) {
-
-    document.getElementById("brightnessValue")
-        .textContent = value + "%";
-
-    document.getElementById("lights")
-        .style.opacity = value / 100;
-}
-
-async function setBrightness(value) {
-
-    const brightness = Math.max(
-        10,
-        Math.min(99, Number(value))
-    );
-
-    const hex = brightness
-        .toString(16)
-        .padStart(2, "0");
-
-    await sendCommand(
-        "030101" + hex,
-        "Brightness: " + value + "%"
-    );
-}
-
-async function setEffect(code, button) {
-
-    const success = await sendCommand(
-        "05010203" + code,
-        button.textContent
-    );
-
-    if (!success || !isConnected()) return;
-
-    document.querySelectorAll(".effect")
-        .forEach(element => {
-            element.classList.remove("active");
+            if (input.checked) {
+                mask |= Number(input.value);
+            }
         });
 
-    button.classList.add("active");
+    if (mask === 0) {
+
+        message("Select at least one effect.");
+        return;
+    }
+
+    action(async () => {
+
+        await write([5, 1, 2, 3, mask]);
+
+        message("Custom combination applied.");
+    });
 }
 
-effects.forEach(([name, code]) => {
+function formatTime(hour, minute) {
 
-    const button = document.createElement("button");
+    return String(hour).padStart(2, "0") +
+        ":" +
+        String(minute).padStart(2, "0");
+}
 
-    button.textContent = name;
-    button.className = "control effect";
-    button.disabled = true;
+function updateTimerInputs() {
 
-    button.onclick = () => setEffect(code, button);
+    for (let i = 0; i < 3; i++) {
 
-    document.getElementById("effects")
-        .appendChild(button);
+        const enabled =
+            $("timerEnabled" + i).checked;
+
+        $("timerStart" + i).disabled = !enabled;
+        $("timerEnd" + i).disabled = !enabled;
+    }
+}
+
+function drawTimers(bytes) {
+
+    for (let i = 0; i < 3; i++) {
+
+        const offset = i * 4;
+
+        const t = bytes.slice(
+            offset, offset + 4
+        );
+
+        const enabled = t.some(n => n !== 0);
+
+        $("timerEnabled" + i).checked =
+            enabled;
+
+        $("timerStart" + i).value = enabled
+            ? formatTime(t[0], t[1])
+            : defaults[i][0];
+
+        $("timerEnd" + i).value = enabled
+            ? formatTime(t[2], t[3])
+            : defaults[i][1];
+    }
+
+    updateTimerInputs();
+}
+
+function readSettings(data) {
+
+    const brightness = Math.max(
+        10, Math.min(99, data[3])
+    );
+
+    $("brightness").value = brightness;
+
+    showBrightness(brightness);
+
+    if (!timerDirty) {
+
+        drawTimers(data.slice(4, 16));
+    }
+
+    const theme = data[16];
+    const mask = data[17] & 127;
+
+    const auto = theme === 1 || mask === 0;
+
+    document.querySelectorAll(".modeCheck")
+        .forEach(input => {
+
+            input.checked = auto ||
+                Boolean(
+                    mask & Number(input.value)
+                );
+        });
+
+    if (auto) {
+
+        $("effect").value = "auto";
+
+    } else if (
+        modes.some(mode => mode[1] === mask)
+    ) {
+
+        $("effect").value = String(mask);
+
+    } else {
+
+        $("effect").value = "mix";
+    }
+}
+
+function timeBytes(value) {
+
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/
+            .test(value)) {
+
+        throw new Error("Invalid timer time.");
+    }
+
+    return value.split(":").map(Number);
+}
+
+function saveTimers() {
+
+    action(async () => {
+
+        const bytes = [];
+
+        for (let i = 0; i < 3; i++) {
+
+            if (!$("timerEnabled" + i).checked)
+                continue;
+
+            const start =
+                $("timerStart" + i).value;
+
+            const end =
+                $("timerEnd" + i).value;
+
+            if (start === end) {
+
+                throw new Error(
+                    "Timer " + (i + 1) +
+                    " must have different " +
+                    "start and stop times."
+                );
+            }
+
+            bytes.push(
+                ...timeBytes(start),
+                ...timeBytes(end)
+            );
+        }
+
+        if (bytes.length === 0) {
+
+            throw new Error(
+                "Enable at least one timer."
+            );
+        }
+
+        while (bytes.length < 12) {
+            bytes.push(0);
+        }
+
+        // Synchronize the controller's clock.
+
+        await write(clockCommand());
+
+        // Save all three timer slots together.
+
+        await write([4, 1, 12, ...bytes]);
+
+        // Enable power and hardware scheduling.
+
+        await setPower(3);
+
+        timerDirty = false;
+
+        drawTimers(bytes);
+
+        await write([2, 0, 0]);
+
+        message(
+            "Schedules saved and enabled. " +
+            "You can disconnect your phone."
+        );
+    });
+}
+
+function disableTimers() {
+
+    action(async () => {
+
+        if (power === null) {
+
+            throw new Error(
+                "Read power status first."
+            );
+        }
+
+        // Remove timer bit, preserve power bit.
+
+        await setPower(power & 1);
+
+        message(
+            "Schedules disabled. " +
+            "Saved times are retained."
+        );
+    });
+}
+
+function sendCustom() {
+
+    action(async () => {
+
+        const command =
+            $("hexCommand").value
+                .replace(/\s/g, "")
+                .toUpperCase();
+
+        if (
+            !/^(?:[0-9A-F]{2})+$/.test(command)
+        ) {
+
+            throw new Error(
+                "Enter a valid HEX command."
+            );
+        }
+
+        const bytes = command.match(/.{2}/g)
+            .map(n => parseInt(n, 16));
+
+        await write(bytes);
+
+        message("Custom command sent.");
+    });
+}
+
+// Build the three timer controls.
+
+for (let i = 0; i < 3; i++) {
+
+    const timer = document.createElement("div");
+
+    timer.className = "timer";
+
+    timer.innerHTML = `
+        <div class="row">
+            <label class="timer-label"
+                   for="timerEnabled${i}">
+                Timer ${i + 1}
+            </label>
+
+            <input type="checkbox"
+                   id="timerEnabled${i}">
+        </div>
+
+        <div class="grid timer-times">
+            <div>
+                <small>Turn on</small>
+
+                <input type="time"
+                       id="timerStart${i}"
+                       value="${defaults[i][0]}">
+            </div>
+
+            <div>
+                <small>Turn off</small>
+
+                <input type="time"
+                       id="timerEnd${i}"
+                       value="${defaults[i][1]}">
+            </div>
+        </div>
+    `;
+
+    $("timers").appendChild(timer);
+
+    $("timerEnabled" + i).onchange = () => {
+
+        timerDirty = true;
+        updateTimerInputs();
+    };
+
+    $("timerStart" + i).onchange = () => {
+        timerDirty = true;
+    };
+
+    $("timerEnd" + i).onchange = () => {
+        timerDirty = true;
+    };
+}
+
+// Build the optional effect mixer.
+
+modes.forEach(([name, value]) => {
+
+    const label = document.createElement("label");
+
+    label.className = "effect-check";
+
+    const input = document.createElement("input");
+
+    input.type = "checkbox";
+    input.className = "modeCheck";
+    input.value = value;
+
+    label.appendChild(input);
+
+    label.appendChild(
+        document.createTextNode(name)
+    );
+
+    $("effectChecks").appendChild(label);
 });
 
-document.getElementById("connect")
-    .onclick = () => connectLights(false);
+$("connect").onclick =
+    () => connectLights(false);
 
-document.getElementById("scanAll")
-    .onclick = () => connectLights(true);
+$("scanAll").onclick =
+    () => connectLights(true);
+
+updateTimerInputs();
+updateUI();
 
 if (!navigator.bluetooth) {
-    log(
-        "Please open this website in Bluefy " +
-        "to enable Bluetooth."
+
+    message(
+        "Open this website in Bluefy " +
+        "to enable Bluetooth control."
     );
 }
-
-updateUI();
 
 </script>
 </body>
