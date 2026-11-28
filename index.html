@@ -1,0 +1,593 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101d18">
+<title>Christmas Lights</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    background: #101d18;
+    color: #f7f5e9;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+main {
+    max-width: 500px;
+    margin: auto;
+}
+
+h1 {
+    font-size: 30px;
+    margin-bottom: 5px;
+}
+
+h2 {
+    font-size: 18px;
+    margin-top: 0;
+}
+
+.subtitle {
+    color: #a9bdb0;
+    font-size: 13px;
+    margin-bottom: 25px;
+}
+
+.panel {
+    background: #1b2c25;
+    border: 1px solid #35483d;
+    border-radius: 20px;
+    padding: 18px;
+    margin-bottom: 15px;
+}
+
+button {
+    background: #263a30;
+    border: 1px solid #40564a;
+    color: #ffffff;
+    padding: 15px 10px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    min-height: 55px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+button:disabled {
+    opacity: 0.4;
+}
+
+button.active {
+    border-color: #f3d28a;
+    background: #40533b;
+    color: #f3d28a;
+}
+
+.primary {
+    width: 100%;
+    background: #acd8b9;
+    color: #15281d;
+    border: none;
+}
+
+.secondary {
+    width: 100%;
+    background: transparent;
+    margin-top: 10px;
+    font-size: 13px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.status {
+    color: #a9bdb0;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.connected {
+    color: #acd8b9;
+}
+
+.brightness {
+    color: #f3d28a;
+    font-size: 30px;
+    font-weight: bold;
+    text-align: center;
+}
+
+input[type=range] {
+    width: 100%;
+    accent-color: #f3d28a;
+    height: 35px;
+}
+
+.range-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #a9bdb0;
+}
+
+.lights {
+    display: flex;
+    justify-content: space-around;
+    margin: 25px 0;
+}
+
+.bulb {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #54695a;
+}
+
+.lights.on .bulb {
+    background: #ffe2a1;
+    box-shadow: 0 0 12px 4px #f3d28a66;
+}
+
+#message {
+    font-size: 13px;
+    color: #acd8b9;
+    overflow-wrap: anywhere;
+}
+
+#log {
+    font-size: 11px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 160px;
+    overflow-y: auto;
+    color: #a9bdb0;
+}
+
+footer {
+    color: #a9bdb0;
+    font-size: 11px;
+    text-align: center;
+    margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<h1>🎄 Christmas Lights</h1>
+<div class="subtitle">
+    PERSONAL BLUETOOTH CONTROLLER
+</div>
+
+<section class="panel">
+    <h2>Bluetooth connection</h2>
+
+    <div id="status" class="status">
+        ● Not connected
+    </div>
+
+    <button id="connect" class="primary">
+        Connect to lights
+    </button>
+
+    <button id="scanAll" class="secondary">
+        Can't find lights? Show all devices
+    </button>
+</section>
+
+<section class="panel">
+    <h2>Power</h2>
+
+    <div class="lights" id="lights">
+        <span class="bulb"></span>
+        <span class="bulb"></span>
+        <span class="bulb"></span>
+        <span class="bulb"></span>
+        <span class="bulb"></span>
+        <span class="bulb"></span>
+        <span class="bulb"></span>
+        <span class="bulb"></span>
+        <span class="bulb"></span>
+    </div>
+
+    <div class="grid">
+        <button class="control"
+            id="powerOn"
+            onclick="setPower(true)"
+            disabled>
+            ⏻ Turn on
+        </button>
+
+        <button class="control"
+            id="powerOff"
+            onclick="setPower(false)"
+            disabled>
+            ○ Turn off
+        </button>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Brightness</h2>
+
+    <div class="brightness" id="brightnessValue">
+        50%
+    </div>
+
+    <input type="range"
+        class="control"
+        id="brightness"
+        min="10"
+        max="100"
+        value="50"
+        disabled
+        oninput="previewBrightness(this.value)"
+        onchange="setBrightness(this.value)">
+
+    <div class="range-labels">
+        <span>10%</span>
+        <span>100%</span>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Lighting effects</h2>
+
+    <div class="grid" id="effects"></div>
+</section>
+
+<section class="panel">
+    <h2>Connection activity</h2>
+
+    <div id="message">
+        Ready to connect. Open in Bluefy.
+    </div>
+
+    <details>
+        <summary>Technical log</summary>
+        <pre id="log"></pre>
+    </details>
+</section>
+
+<footer>
+    Christmas Lights v1.0<br>
+    Local Bluetooth control<br>
+    No accounts, subscriptions or tracking
+</footer>
+
+</main>
+
+<script>
+
+const SERVICE_UUID =
+    "0000fff0-0000-1000-8000-00805f9b34fb";
+
+const CHARACTERISTIC_UUID =
+    "0000fff1-0000-1000-8000-00805f9b34fb";
+
+let device = null;
+let characteristic = null;
+let connecting = false;
+let writing = false;
+
+const effects = [
+    ["☀ Stay on", "40"],
+    ["✦ Fast twinkling", "20"],
+    ["◒ Fade away", "10"],
+    ["✧ Twinkling in phase", "08"],
+    ["◐ Fade away in phase", "04"],
+    ["≋ Phasing", "02"],
+    ["∿ Wave", "01"]
+];
+
+function log(message) {
+    document.getElementById("message")
+        .textContent = message;
+
+    const time = new Date().toLocaleTimeString();
+
+    const logElement = document.getElementById("log");
+
+    logElement.textContent =
+        time + " " + message + "\n" +
+        logElement.textContent;
+}
+
+function isConnected() {
+    return Boolean(
+        device &&
+        device.gatt &&
+        device.gatt.connected &&
+        characteristic
+    );
+}
+
+function updateUI() {
+    const connected = isConnected();
+
+    const status = document.getElementById("status");
+    const connect = document.getElementById("connect");
+
+    status.textContent = connected
+        ? "● Connected to " + (device.name || "Lights")
+        : connecting
+            ? "● Connecting..."
+            : "● Not connected";
+
+    status.classList.toggle("connected", connected);
+
+    connect.textContent = connected
+        ? "Disconnect"
+        : "Connect to lights";
+
+    connect.disabled = connecting || writing;
+
+    document.getElementById("scanAll").disabled =
+        connecting || writing || connected;
+
+    document.querySelectorAll(".control")
+        .forEach(element => {
+            element.disabled =
+                !connected || connecting || writing;
+        });
+
+    if (!connected) {
+        document.querySelectorAll(".active")
+            .forEach(element => {
+                element.classList.remove("active");
+            });
+
+        document.getElementById("lights")
+            .classList.remove("on");
+    }
+}
+
+function onDisconnected() {
+    characteristic = null;
+    updateUI();
+    log("Bluetooth disconnected.");
+}
+
+async function connectLights(showAll = false) {
+
+    if (connecting || writing) return;
+
+    if (isConnected()) {
+        device.gatt.disconnect();
+        onDisconnected();
+        return;
+    }
+
+    if (!navigator.bluetooth) {
+        log(
+            "Bluetooth unavailable. " +
+            "Open this website in Bluefy."
+        );
+        return;
+    }
+
+    connecting = true;
+    updateUI();
+
+    try {
+
+        log("Searching for Christmas lights...");
+
+        const options = showAll
+            ? {
+                acceptAllDevices: true,
+                optionalServices: [SERVICE_UUID]
+              }
+            : {
+                filters: [
+                    { namePrefix: "LED-" },
+                    { services: [SERVICE_UUID] }
+                ],
+                optionalServices: [SERVICE_UUID]
+              };
+
+        const nextDevice =
+            await navigator.bluetooth.requestDevice(
+                options
+            );
+
+        if (device) {
+            device.removeEventListener(
+                "gattserverdisconnected",
+                onDisconnected
+            );
+        }
+
+        device = nextDevice;
+
+        device.addEventListener(
+            "gattserverdisconnected",
+            onDisconnected
+        );
+
+        log("Connecting to " + device.name);
+
+        const server = await device.gatt.connect();
+
+        const service =
+            await server.getPrimaryService(
+                SERVICE_UUID
+            );
+
+        characteristic =
+            await service.getCharacteristic(
+                CHARACTERISTIC_UUID
+            );
+
+        log("Connected. Ready to control lights.");
+
+    } catch (error) {
+
+        if (device && device.gatt.connected) {
+            device.gatt.disconnect();
+        }
+
+        characteristic = null;
+
+        log("Connection error: " + error.message);
+
+    } finally {
+
+        connecting = false;
+        updateUI();
+    }
+}
+
+async function sendCommand(hex, description) {
+
+    if (!isConnected() || writing) {
+        return false;
+    }
+
+    writing = true;
+    updateUI();
+
+    try {
+
+        const data = Uint8Array.from(
+            hex.match(/.{2}/g)
+                .map(byte => parseInt(byte, 16))
+        );
+
+        if (
+            typeof characteristic.writeValueWithResponse
+            === "function"
+        ) {
+            await characteristic.writeValueWithResponse(
+                data
+            );
+        } else {
+            await characteristic.writeValue(data);
+        }
+
+        log(
+            description + " | " +
+            hex.toUpperCase()
+        );
+
+        return true;
+
+    } catch (error) {
+
+        log("Command failed: " + error.message);
+        return false;
+
+    } finally {
+
+        writing = false;
+        updateUI();
+    }
+}
+
+async function setPower(on) {
+
+    const success = await sendCommand(
+        on ? "01010101" : "01010100",
+        on ? "Lights turned on" : "Lights turned off"
+    );
+
+    if (!success || !isConnected()) return;
+
+    document.getElementById("lights")
+        .classList.toggle("on", on);
+
+    document.getElementById("powerOn")
+        .classList.toggle("active", on);
+
+    document.getElementById("powerOff")
+        .classList.toggle("active", !on);
+}
+
+function previewBrightness(value) {
+
+    document.getElementById("brightnessValue")
+        .textContent = value + "%";
+
+    document.getElementById("lights")
+        .style.opacity = value / 100;
+}
+
+async function setBrightness(value) {
+
+    const brightness = Math.max(
+        10,
+        Math.min(99, Number(value))
+    );
+
+    const hex = brightness
+        .toString(16)
+        .padStart(2, "0");
+
+    await sendCommand(
+        "030101" + hex,
+        "Brightness: " + value + "%"
+    );
+}
+
+async function setEffect(code, button) {
+
+    const success = await sendCommand(
+        "05010203" + code,
+        button.textContent
+    );
+
+    if (!success || !isConnected()) return;
+
+    document.querySelectorAll(".effect")
+        .forEach(element => {
+            element.classList.remove("active");
+        });
+
+    button.classList.add("active");
+}
+
+effects.forEach(([name, code]) => {
+
+    const button = document.createElement("button");
+
+    button.textContent = name;
+    button.className = "control effect";
+    button.disabled = true;
+
+    button.onclick = () => setEffect(code, button);
+
+    document.getElementById("effects")
+        .appendChild(button);
+});
+
+document.getElementById("connect")
+    .onclick = () => connectLights(false);
+
+document.getElementById("scanAll")
+    .onclick = () => connectLights(true);
+
+if (!navigator.bluetooth) {
+    log(
+        "Please open this website in Bluefy " +
+        "to enable Bluetooth."
+    );
+}
+
+updateUI();
+
+</script>
+</body>
+</html>
